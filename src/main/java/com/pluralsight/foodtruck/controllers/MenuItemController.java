@@ -35,9 +35,7 @@ public class MenuItemController {
     // add the annotation for a GET action
     //     GET http://localhost:8080/menu-items
     @GetMapping
-    public List<MenuItem> getAll(@RequestParam(required = false) int menuItemId,
-                                 @RequestParam(required = false) int truckId,
-                                 @RequestParam(required = false) String name,
+    public List<MenuItem> getAll(@RequestParam(required = false) String name,
                                  @RequestParam(required = false) BigDecimal price,
                                  @RequestParam(required = false) boolean vegetarian) {
         // return every menu item (200 OK)
@@ -70,24 +68,41 @@ public class MenuItemController {
         // insert the menu item and return it, with its new id, with status 201 Created
         MenuItem saved = menuItemService.create(menuItem);
 
-        return null;
+        if (saved == null){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This id " + menuItem.getMenuItemId() + " is already exists");
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // add the annotation for a PUT action; the url includes the id
     //     PUT http://localhost:8080/menu-items/3     body: a menu item
-    @PutMapping
+    @PutMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public MenuItem update(@PathVariable int id, @RequestBody MenuItem menuItem) {
         // replace every field of the menu item and return it (200 OK)
         // an unknown id answers 404 Not Found
-        return null;
+        MenuItem updated = menuItemService.update(id, menuItem);
+
+        if (updated == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This id " + menuItem.getMenuItemId() + " can not be found");
+        }
+
+        return updated;
     }
 
     // add the annotation for a DELETE action; the url includes the id
     //     DELETE http://localhost:8080/menu-items/3
-    @DeleteMapping
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         // delete the menu item and answer 204 No Content
         // an unknown id answers 404 Not Found
-        return null;
+        if (menuItemService.getById(id) == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This id " + id + " can not be found");
+        }
+        menuItemService.delete(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

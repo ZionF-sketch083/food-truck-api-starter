@@ -10,4 +10,6 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, Integer> {
 
     // Finder method: every dish of one truck
     List<MenuItem> findByTruckId(int truckId);
+
+
 }
